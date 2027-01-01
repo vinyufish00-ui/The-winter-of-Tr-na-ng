@@ -25,7 +25,7 @@ function shake(p){
   world.animate(k.map(([t, x, y]) => ({offset: t/.37, transform: `translate(${x}px,${y}px)`, easing: EASE})), {duration: 370});
 }
 async function doorSlam(){
-  playSfx("audio", "door_slam"); await sleep(1050);
+  const g0 = gen; playSfx("audio", "door_slam"); await sleep(1050); if (g0 !== gen) return;
   ramp(musicBus.gain, .25, .04); shake(26); await sleep(400); await sleep(500);
   ramp(musicBus.gain, 1, 1.2);
 }

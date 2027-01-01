@@ -106,10 +106,7 @@ function closeGm(){ $("gm").style.display = "none"; if (!inGame) $("mvid").play(
 function toMainMenu(){ gen++; inGame = false; stopSkip(); document.body.classList.remove("game"); resetAll(); toMenu(); }
 $("ldBtn").onclick = () => openGm("load"); $("prBtn").onclick = () => openGm("pref");
 $("gmRet").onclick = closeGm;
-$("qtBtn").onclick = () => {   // 離開遊戲：網頁版沒有真的「關閉」，這裡只是黑畫面，點一下回主選單
-  $("menu").style.display = "none"; $("mvid").pause(); const c = $("card"); c.style.display = "flex"; c.style.opacity = 1; $("cardTxt").textContent = ""; $("again").style.display = "none";
-  setTimeout(() => { c.onpointerdown = () => { c.onpointerdown = null; c.style.display = "none"; toMenu(); }; }, 300);
-};
+$("qtBtn").onclick = () => doQuit();   // 主選單按「離開遊戲」：Ren'Py 這裡不會再問（Quit(confirm=not main_menu)）
 $("wBack").onclick = toMenu;
 $("wOk").onclick = () => beginGame(null);
 $("again").onclick = () => { inGame = false; document.body.classList.remove("game"); resetAll(); toMenu(); };

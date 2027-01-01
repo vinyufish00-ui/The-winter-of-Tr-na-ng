@@ -43,9 +43,9 @@ async function playMusic(name, fo, fi){
   musicIdx ^= 1; let m = musicEls[musicIdx]; if (m === old) m = musicEls[musicIdx ^ 1];
   m.e.src = `audio/${name}.mp3`; m.e.currentTime = 0;
   m.g.gain.cancelScheduledValues(0); m.g.gain.setValueAtTime(fi > 0 ? 0 : lv, AC.currentTime);
+  m.lv = lv; curMusic = m;   // 先記下來，之後連續換歌的人才找得到它、能把它關掉
   try { await m.e.play(); } catch(e){ console.warn("music play blocked", e); }
-  if (fi > 0) ramp(m.g.gain, lv, fi);
-  curMusic = m;
+  if (my === musicToken && fi > 0) ramp(m.g.gain, lv, fi);
 }
 const fadingMusic = new Set();   // 正在淡出的音樂；後面緊接一個「stop music」（不淡出）時要立刻切掉，跟 Ren'Py 一樣
 function stopMusic(fo){

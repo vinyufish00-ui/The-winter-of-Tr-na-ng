@@ -47,7 +47,7 @@ async function play(){
 }
 function resetAll(keepMusic){
   if (!keepMusic) stopMusic(0); ["sound","audio","typing"].forEach(c => stopCh(c, 0)); clearLids();
-  bgLayer.innerHTML = ""; spr.innerHTML = ""; setFace(null); showBox(false); inMemory = false; world.style.filter = "none"; world.style.transition = ""; spr.style.filter = "none"; spr.style.transition = "";
+  bgLayer.innerHTML = ""; spr.getAnimations().forEach(a => a.cancel()); spr.innerHTML = ""; musicBus.gain.cancelScheduledValues(0); musicBus.gain.value = 1; setFace(null); showBox(false); inMemory = false; world.style.filter = "none"; world.style.transition = ""; spr.style.filter = "none"; spr.style.transition = "";
   $("card").style.display = "none"; $("again").style.display = "none"; onTap = null; $("choices").style.display = "none"; $("choices").innerHTML = "";
 }
 /* 開始一局。rep = null 是新遊戲；rep = {step, choices} 是讀檔／返回：從頭快轉重播到那一步 */

@@ -5,13 +5,13 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavi
 body{position:fixed;inset:0;font-family:"ZH","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
 #stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;overflow:hidden;background:#000}
 .abs{position:absolute}
-#world{position:absolute;inset:0;will-change:transform,filter}
+#world{position:absolute;inset:0}
 #bgLayer,#sprites{position:absolute;inset:0}
 .bg{position:absolute;inset:0;background-size:cover;background-position:center}
 .wip{background:repeating-linear-gradient(45deg,#8e949b 0 40px,#858b92 40px 80px);display:flex;align-items:flex-start;justify-content:flex-start;padding:36px 48px;color:#eef1f4;font-size:40px;letter-spacing:6px}
 .sprite{position:absolute;left:703px;top:48px;width:513px;height:1560px}
 #lids{position:absolute;inset:0;pointer-events:none}
-.lid{position:absolute;left:0;top:0;width:1920px;height:1089px;opacity:0;will-change:transform;backface-visibility:hidden}
+.lid{position:absolute;left:0;top:0;width:1920px;height:1089px;opacity:0}
 #hud{position:absolute;left:1266px;top:752px;width:255px;height:260px;transform:scale(.68);transform-origin:center center;display:none;z-index:5}
 #hud .frame{position:absolute;left:-5px;top:-10px;width:265px;height:260px}
 #hud .face{position:absolute;left:21.25px;width:212.5px;height:212.5px}
@@ -45,6 +45,20 @@ body{position:fixed;inset:0;font-family:"ZH","Noto Sans TC","PingFang TC","Micro
 .tb{font-size:36px;line-height:55px;padding:0 6px;color:#707070;cursor:pointer;white-space:nowrap}
 .tb:hover,.tb:active{color:#0099ff}
 .tb.sel{color:#555}
+/* 離開遊戲確認畫面（Ren'Py screen confirm：gui/overlay/confirm.png + gui/confirm_box.png 750x375） */
+#qc{position:absolute;inset:0;z-index:200;display:none}
+#qc .ovl{position:absolute;inset:0;width:1920px;height:1080px}
+#qb{position:absolute;left:585px;top:352px;width:750px;height:375px;background:url(../img/ui/confirm_box.png) no-repeat;overflow:hidden}
+#qcreep{position:absolute;inset:0;pointer-events:none}
+#qcreep i{position:absolute;font-style:normal;white-space:nowrap;font-size:26px;line-height:1.3;opacity:0}
+#qin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:45px}
+#qt{font-size:34px;line-height:1.5;color:#404040;text-align:center;white-space:nowrap}
+#qbtns{display:flex;gap:150px}
+#qbtns.late{display:block;position:relative;width:750px;height:110px}
+.qb{font-size:36px;line-height:55px;padding:0 10px;color:#707070;cursor:pointer;white-space:nowrap}
+.qb:hover{color:#0099ff}
+#qbtns.late .qb{position:absolute;top:50%;transform:translate(-50%,-50%)}
+#qbtns.late .qb.good:hover{color:#fff!important;text-shadow:none!important}
 #gm{position:absolute;inset:0;z-index:42;display:none;background:url(../img/ui/gm/bg.png) center/cover;color:#404040}
 #gm .ov{position:absolute;inset:0;background:url(../img/ui/gm/overlay.png) center/100% 100%}
 #gm .ttl{position:absolute;left:75px;top:0;height:180px;line-height:180px;font-size:75px;color:#0099ff}

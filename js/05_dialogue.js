@@ -26,16 +26,18 @@ const hashText = s => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt
 let readTimer = 0;
 function saveRead(){ clearTimeout(readTimer); readTimer = setTimeout(() => { try { localStorage.setItem("tl_read", JSON.stringify([...readSet])); } catch(e){} }, 800); }
 
-const gmOpen = () => $("gm").style.display === "block";
+const gmOpen = () => $("gm").style.display === "block" || $("qc").style.display === "flex";
 $("stage").addEventListener("pointerdown", e => { if (AC.state !== "running") AC.resume(); if (gmOpen()) return; if (onTap) onTap(); });
 addEventListener("keydown", e => {
-  if (e.key === "Escape"){ e.preventDefault(); if (gmOpen()) closeGm(); else if (inGame) openGm("save"); return; }
+  if (e.key === "Escape"){ e.preventDefault(); if (qcOpen()) closeQuitConfirm(); else if (gmOpen()) closeGm(); else if (inGame) openGm("save"); return; }
   if (gmOpen()) return;
   if (e.key === " " || e.key === "Enter" || e.key === "ArrowRight"){ e.preventDefault(); if (onTap) onTap(); }
   else if (e.key === "Control" && inGame && !skipping){ holdSkip = true; startSkip(); }
 });
+const dropHold = () => { if (holdSkip){ holdSkip = false; stopSkip(); } };
+addEventListener("blur", dropHold); document.addEventListener("visibilitychange", dropHold);
 addEventListener("keyup", e => { if (e.key === "Control" && holdSkip){ holdSkip = false; stopSkip(); } });
-addEventListener("contextmenu", e => { if (inGame){ e.preventDefault(); if (gmOpen()) closeGm(); else openGm("save"); } });
+addEventListener("contextmenu", e => { if (qcOpen()){ e.preventDefault(); closeQuitConfirm(); } else if (inGame){ e.preventDefault(); if (gmOpen()) closeGm(); else openGm("save"); } });
 
 const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 function syncQuick(){ $("qSkip").classList.toggle("on", skipping); $("qAuto").classList.toggle("on", autoMode); }
@@ -48,7 +50,7 @@ function waitAdvance(text, wasRead, g){
   return new Promise(res => {
     let tm = 0;
     const fin = () => { clearTimeout(tm); onTap = null; res(); };
-    onTap = fromSkip => { if (skipping && !holdSkip && fromSkip !== true) stopSkip(); fin(); };
+    onTap = fromSkip => { if (skipping && fromSkip !== true) stopSkip(); fin(); };
     const later = d => { tm = setTimeout(() => { if (g !== gen) return; if (gmOpen()){ later(500); return; } fin(); }, d); };
     if (skipping){ if (wasRead || P.skipUnread || skipForce) later(40); else { stopSkip(); skipBlocked = true; toast("這段還沒讀過，所以不會略過。再按一次「略過」可以強制略過"); } }
     if (autoMode && !skipping && P.afm > 0) later(Math.max(1000, P.afm * 1000 * text.length / 250));

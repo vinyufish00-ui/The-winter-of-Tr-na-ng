@@ -36,6 +36,7 @@ async function memSwap(toMem, dur){
   await Promise.all(jobs);
 }
 async function setBg(name, dur){
+  const g0 = gen;
   const nd = document.createElement("div"); nd.className = "bg";
   if (name === "black") nd.style.background = "#000";
   else if (name === "bg_wip"){ nd.className = "bg wip"; nd.textContent = "（施工中）"; }
@@ -49,6 +50,7 @@ async function setBg(name, dur){
     if (lidsOn) jobs.push($("lids").animate([{opacity:1},{opacity:0}], {duration: dur*1000, fill: "forwards"}).finished);
   }
   await Promise.all(jobs);
+  if (g0 !== gen){ nd.remove(); return; }   // 這一輪已被取消（回顧、讀檔），不要動新的畫面
   nd.style.opacity = 1; olds.forEach(o => o.remove());
   spr.getAnimations().forEach(a => a.cancel()); spr.innerHTML = "";
   if (lidsOn) clearLids();
