@@ -126,7 +126,7 @@ $("again").onclick = () => { inGame = false; document.body.classList.remove("gam
     if (a === "roll") rollback();
     else if (a === "hist") openGm("history");
     else if (a === "skip"){ if (skipping) stopSkip(); else startSkip(); }
-    else if (a === "auto"){ autoMode = !autoMode; syncQuick(); }
+    else if (a === "auto") toggleAuto();
     else if (a === "save") openGm("save");
     else if (a === "pref") openGm("pref");
   });

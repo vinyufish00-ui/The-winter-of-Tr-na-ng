@@ -44,15 +44,19 @@ async function setBg(name, dur){
   const olds = [...bgLayer.children];
   bgLayer.appendChild(nd);
   const jobs = [];
-  if (dur > 0){
+  if (dur > 0 && lidsOn){
+    // 眼皮還闔著時（整個畫面其實是黑的）：舊背景和人物直接收掉，只讓眼皮慢慢淡出、露出新背景，
+    // 不然眼皮淡出的途中會透出一下舊畫面（像眨眼時閃一下模糊的背景）
+    olds.forEach(o => o.style.opacity = 0); spr.style.opacity = 0;
+    jobs.push($("lids").animate([{opacity:1},{opacity:0}], {duration: dur*1000, fill: "forwards"}).finished);
+  } else if (dur > 0){
     nd.style.opacity = 0; jobs.push(nd.animate([{opacity:0},{opacity:1}], {duration: dur*1000, easing: "linear", fill: "forwards"}).finished);
     if (spr.children.length) jobs.push(spr.animate([{opacity:1},{opacity:0}], {duration: dur*1000, fill: "forwards"}).finished);
-    if (lidsOn) jobs.push($("lids").animate([{opacity:1},{opacity:0}], {duration: dur*1000, fill: "forwards"}).finished);
   }
   await Promise.all(jobs);
   if (g0 !== gen){ nd.remove(); return; }   // 這一輪已被取消（回顧、讀檔），不要動新的畫面
   nd.style.opacity = 1; olds.forEach(o => o.remove());
-  spr.getAnimations().forEach(a => a.cancel()); spr.innerHTML = "";
+  spr.getAnimations().forEach(a => a.cancel()); spr.innerHTML = ""; spr.style.opacity = "";
   if (lidsOn) clearLids();
 }
 function showSprite(img, tag){

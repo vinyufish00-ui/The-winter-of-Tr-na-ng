@@ -46,14 +46,17 @@ function startSkip(force){ skipForce = force === true || skipBlocked; skipBlocke
 function stopSkip(){ skipping = false; holdSkip = false; skipForce = false; syncQuick(); }
 
 /* 等玩家點一下 / 略過 / 自動前進 */
+let autoKick = null;
+function toggleAuto(){ autoMode = !autoMode; syncQuick(); if (autoMode && autoKick) autoKick(); }   // 現在這句正在等的話，按下「自動」就馬上開始倒數
 function waitAdvance(text, wasRead, g){
   return new Promise(res => {
     let tm = 0;
-    const fin = () => { clearTimeout(tm); onTap = null; res(); };
+    const fin = () => { clearTimeout(tm); onTap = null; autoKick = null; res(); };
     onTap = fromSkip => { if (skipping && fromSkip !== true) stopSkip(); fin(); };
     const later = d => { tm = setTimeout(() => { if (g !== gen) return; if (gmOpen()){ later(500); return; } fin(); }, d); };
     if (skipping){ if (wasRead || P.skipUnread || skipForce) later(40); else { stopSkip(); skipBlocked = true; toast("這段還沒讀過，所以不會略過。再按一次「略過」可以強制略過"); } }
-    if (autoMode && !skipping && P.afm > 0) later(Math.max(1000, P.afm * 1000 * text.length / 250));
+    const arm = () => { if (autoMode && !skipping && P.afm > 0 && !tm) later(Math.max(1000, P.afm * 1000 * text.length / 250)); };
+    autoKick = arm; arm();
   });
 }
 
@@ -115,5 +118,5 @@ function menu(o){
 ["qRoll", "qSkip", "qAuto", "qMenu"].forEach(id => $(id).addEventListener("pointerdown", e => e.stopPropagation()));
 $("qRoll").onclick = () => rollback();
 $("qSkip").onclick = () => { if (skipping) stopSkip(); else startSkip(); };
-$("qAuto").onclick = () => { autoMode = !autoMode; syncQuick(); if (autoMode && onTap && $("tap").style.opacity === "1") { /* 下一輪 waitAdvance 會接手 */ } };
+$("qAuto").onclick = toggleAuto;
 $("qMenu").onclick = () => openGm("save");
