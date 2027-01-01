@@ -28,7 +28,7 @@ $("goBtn").onclick = startGame;
 
 let gmPage = "pref", slotPage = 1, confirmMain = false;
 function savePrefs(){ try { localStorage.setItem("tl_prefs", JSON.stringify(P)); } catch(e){} }
-function toast(t){ const e = $("toast"); e.textContent = t; e.style.opacity = 1; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.opacity = 0, 2200); }
+function toast(t){ const e = $("toast"); if (e.parentNode !== $("stage")) $("stage").appendChild(e); e.textContent = t; e.style.opacity = 1; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.opacity = 0, 2200); }
 function el(h){ const t = document.createElement("div"); t.innerHTML = h; return t.firstElementChild; }
 function slider(key, max){
   const d = document.createElement("div"); d.className = "sl"; const th = document.createElement("i"); d.appendChild(th);
@@ -123,6 +123,7 @@ $("again").onclick = () => { inGame = false; document.body.classList.remove("gam
   d.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") open(false); });
   d.addEventListener("pointerdown", e => { e.stopPropagation(); if (e.pointerType !== "mouse") open(true); });
   document.addEventListener("pointerdown", e => { if (!d.contains(e.target)) open(false); }, true);
+  dv.querySelector('[data-a="skip"]').oncontextmenu = e => { e.preventDefault(); e.stopPropagation(); open(false); startSkip(true); };
   dv.querySelectorAll("span").forEach(b => b.onclick = e => {
     e.stopPropagation(); const a = b.dataset.a; open(false);
     if (a === "roll") rollback();

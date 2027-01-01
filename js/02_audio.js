@@ -32,7 +32,9 @@ for (let i = 0; i < 2; i++){
   musicEls.push({e, g, busy: false});
 }
 let curMusic = null, musicToken = 0, musicIdx = 0;
+const MUSIC_LEVEL = {ambience_wind: 0.3, bgm_midvinter: 0.5};   // 風聲比一般 BGM 小聲 70%
 async function playMusic(name, fo, fi){
+  const lv = MUSIC_LEVEL[name] ?? 1;
   if (fast){ fo = 0; fi = 0; }
   const my = ++musicToken;
   const old = curMusic; curMusic = null;
@@ -40,9 +42,9 @@ async function playMusic(name, fo, fi){
   if (my !== musicToken) return;
   musicIdx ^= 1; let m = musicEls[musicIdx]; if (m === old) m = musicEls[musicIdx ^ 1];
   m.e.src = `audio/${name}.mp3`; m.e.currentTime = 0;
-  m.g.gain.cancelScheduledValues(0); m.g.gain.setValueAtTime(fi > 0 ? 0 : 1, AC.currentTime);
+  m.g.gain.cancelScheduledValues(0); m.g.gain.setValueAtTime(fi > 0 ? 0 : lv, AC.currentTime);
   try { await m.e.play(); } catch(e){ console.warn("music play blocked", e); }
-  if (fi > 0) ramp(m.g.gain, 1, fi);
+  if (fi > 0) ramp(m.g.gain, lv, fi);
   curMusic = m;
 }
 const fadingMusic = new Set();   // 正在淡出的音樂；後面緊接一個「stop music」（不淡出）時要立刻切掉，跟 Ren'Py 一樣

@@ -11,6 +11,7 @@ function lidAnim(el, anchor, segs, startY){
   return el.animate(kf, {duration: total*1000, fill: "forwards"});
 }
 async function eyesClose(speed = 1, n = 1){
+  await Promise.all([$("lidTop"), $("lidBot")].map(l => l.decode ? l.decode().catch(() => {}) : 0));
   lidsOn = true; $("lids").style.opacity = 1;
   const sp = 1/speed, L = "linear";
   const top = [[1.4*sp, .49, EASE], [.5*sp, .37, EASE]], bot = [[1.4*sp, .51, EASE], [.5*sp, .63, EASE]];

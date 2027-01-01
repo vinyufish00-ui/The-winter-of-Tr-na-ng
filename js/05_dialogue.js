@@ -39,8 +39,9 @@ addEventListener("contextmenu", e => { if (inGame){ e.preventDefault(); if (gmOp
 
 const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 function syncQuick(){ $("qSkip").classList.toggle("on", skipping); $("qAuto").classList.toggle("on", autoMode); }
-function startSkip(){ skipping = true; syncQuick(); if (onTap) onTap(true); }
-function stopSkip(){ skipping = false; holdSkip = false; syncQuick(); }
+let skipForce = false, skipBlocked = false;
+function startSkip(force){ skipForce = force === true || skipBlocked; skipBlocked = false; skipping = true; syncQuick(); if (onTap) onTap(true); }
+function stopSkip(){ skipping = false; holdSkip = false; skipForce = false; syncQuick(); }
 
 /* 等玩家點一下 / 略過 / 自動前進 */
 function waitAdvance(text, wasRead, g){
@@ -49,7 +50,7 @@ function waitAdvance(text, wasRead, g){
     const fin = () => { clearTimeout(tm); onTap = null; res(); };
     onTap = fromSkip => { if (skipping && !holdSkip && fromSkip !== true) stopSkip(); fin(); };
     const later = d => { tm = setTimeout(() => { if (g !== gen) return; if (gmOpen()){ later(500); return; } fin(); }, d); };
-    if (skipping){ if (wasRead || P.skipUnread) later(40); else stopSkip(); }
+    if (skipping){ if (wasRead || P.skipUnread || skipForce) later(40); else { stopSkip(); skipBlocked = true; toast("這段還沒讀過，所以不會略過。再按一次「略過」可以強制略過"); } }
     if (autoMode && !skipping && P.afm > 0) later(Math.max(1000, P.afm * 1000 * text.length / 250));
   });
 }
@@ -68,7 +69,7 @@ async function say(o){
   const instant = loadInstant; loadInstant = false;
   const txt = $("txt"), text = o.text, wrap = s => inMemory ? `<i>${esc(s)}</i>` : esc(s);
   let shown = 0, finished = false; const CPS = P.cps, t0 = performance.now();
-  const quick = instant || CPS <= 0 || (skipping && (wasRead || P.skipUnread));
+  const quick = instant || CPS <= 0 || (skipping && (wasRead || P.skipUnread || skipForce));
   if (!quick) playSfx("typing", "writing", {loop: true});
   await new Promise(res => {
     const done = () => { if (finished) return; finished = true; txt.innerHTML = wrap(text); stopCh("typing", .08); res(); };

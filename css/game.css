@@ -8,10 +8,10 @@ body{position:fixed;inset:0;font-family:"ZH","Noto Sans TC","PingFang TC","Micro
 #world{position:absolute;inset:0;will-change:transform,filter}
 #bgLayer,#sprites{position:absolute;inset:0}
 .bg{position:absolute;inset:0;background-size:cover;background-position:center}
-.wip{background:repeating-linear-gradient(45deg,#8e949b 0 40px,#858b92 40px 80px);display:flex;align-items:center;justify-content:center;color:#eef1f4;font-size:72px;letter-spacing:12px}
+.wip{background:repeating-linear-gradient(45deg,#8e949b 0 40px,#858b92 40px 80px);display:flex;align-items:flex-start;justify-content:flex-start;padding:36px 48px;color:#eef1f4;font-size:40px;letter-spacing:6px}
 .sprite{position:absolute;left:703px;top:48px;width:513px;height:1560px}
 #lids{position:absolute;inset:0;pointer-events:none}
-.lid{position:absolute;left:0;top:0;width:1920px;height:1089px;opacity:0;will-change:transform}
+.lid{position:absolute;left:0;top:0;width:1920px;height:1089px;opacity:0;will-change:transform;backface-visibility:hidden}
 #hud{position:absolute;left:1266px;top:752px;width:255px;height:260px;transform:scale(.68);transform-origin:center center;display:none;z-index:5}
 #hud .frame{position:absolute;left:-5px;top:-10px;width:265px;height:260px}
 #hud .face{position:absolute;left:21.25px;width:212.5px;height:212.5px}
@@ -69,7 +69,7 @@ body{position:fixed;inset:0;font-family:"ZH","Noto Sans TC","PingFang TC","Micro
 .pg{position:absolute;left:0;right:0;top:0;text-align:center;font-size:36px;color:#0099ff;line-height:70px}
 .pgs{position:absolute;left:0;right:0;bottom:15px;display:flex;justify-content:center;gap:0}
 .pgs .tb{padding:0 15px}
-#toast{position:absolute;left:0;right:0;top:940px;text-align:center;font-size:30px;color:#404040;opacity:0;transition:opacity .3s;pointer-events:none}
+#toast{z-index:60;background:rgba(255,255,255,.85);padding:6px 24px;position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;top:940px;text-align:center;font-size:30px;color:#404040;opacity:0;transition:opacity .3s;pointer-events:none}
 /* warning */
 #warn{position:absolute;inset:0;background:#101820;z-index:45;display:none;color:#cfd8e3}
 #warn h1{position:absolute;left:0;right:0;top:159px;margin:0;text-align:center;font-weight:400;font-size:50px;color:#e8eef5}
