@@ -61,7 +61,7 @@ async function say(o){
   const id = ++stepNo, g = gen;
   const w = o.who ? WHO[o.who] : null;
   hist.push({who: w ? w[0] : "", color: w ? w[1] : "#404040", text: o.text});
-  if (fast){ if (id < replayTo) return; fast = false; loadInstant = true; }
+  if (fast){ if (id < replayTo) return; fast = false; loadInstant = true; settleMusic(); }
   curStep = {type: "say", id, text: o.text};
   showBox(true);
   const nb = $("nb");
@@ -96,7 +96,7 @@ function menu(o){
   const id = ++stepNo, g = gen;
   if (fast){
     if (id < replayTo){ const i = replayList[ci++] || 0; choiceLog.push(i); return Promise.resolve(i); }
-    fast = false; loadInstant = false;
+    fast = false; loadInstant = false; settleMusic();
   }
   curStep = {type: "menu", id};
   const wasSkip = skipping; if (skipping) stopSkip();

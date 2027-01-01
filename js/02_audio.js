@@ -32,6 +32,15 @@ for (let i = 0; i < 2; i++){
   musicEls.push({e, g, busy: false});
 }
 let curMusic = null, musicToken = 0, musicIdx = 0;
+/* 回顧／讀檔時不要把音樂關掉重來：快轉途中只記下「最後應該播哪一首」，快轉結束再決定——
+   如果正在播的就是那一首，就讓它繼續播，不會斷掉 */
+let musicWant = null;
+function settleMusic(){
+  const w = musicWant; musicWant = null; if (!w) return;
+  if (w.stop){ stopMusic(0); return; }
+  if (curMusic && !curMusic.e.paused && curMusic.e.src.split("/").pop() === w.play + ".mp3") return;
+  playMusic(w.play, 0, 0);
+}
 const MUSIC_LEVEL = {ambience_wind: 0.3, bgm_midvinter: 0.5};   // 風聲比一般 BGM 小聲 70%
 async function playMusic(name, fo, fi){
   const lv = MUSIC_LEVEL[name] ?? 1;

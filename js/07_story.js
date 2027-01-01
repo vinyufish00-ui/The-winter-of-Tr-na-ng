@@ -22,8 +22,8 @@ async function runOps(ops, g){
       case "hide": hideSprite(o.tag); break;
       case "show": showSprite(o.img, o.tag); break;
       case "scene": showBox(false); await setBg(o.bg, fast ? 0 : o.dur); break;
-      case "music": playMusic(o.name, o.fadeout, o.fadein); break;
-      case "stopmusic": stopMusic(fast ? 0 : o.fadeout); break;
+      case "music": if (fast) musicWant = {play: o.name}; else playMusic(o.name, o.fadeout, o.fadein); break;
+      case "stopmusic": if (fast) musicWant = {stop: true}; else stopMusic(o.fadeout); break;
       case "sfx": if (!fast) playSfx(o.ch, o.name); break;
       case "pause": showBox(false); if (!fast) await sleep(o.t * 1000); break;
       case "window_hide": showBox(false); break;
@@ -52,7 +52,7 @@ function resetAll(keepMusic){
 }
 /* 開始一局。rep = null 是新遊戲；rep = {step, choices} 是讀檔／返回：從頭快轉重播到那一步 */
 async function beginGame(rep){
-  gen++; resetAll(!rep); stopSkip();
+  gen++; resetAll(true); stopSkip(); musicWant = rep ? {stop: true} : null;
   stepNo = 0; hist = []; choiceLog = []; ci = 0; curStep = null; loadInstant = false;
   if (rep){ fast = true; replayTo = rep.step; replayList = rep.choices.slice(); } else fast = false;
   inGame = true; document.body.classList.add("game");
