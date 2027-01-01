@@ -1,9 +1,4 @@
 "use strict";
-/* ---------- FPS ---------- */
-(function(){ let f = 0, t0 = performance.now(), on = false;
-  $("bFps").onclick = e => { e.stopPropagation(); on = !on; $("fps").style.display = on ? "block" : "none"; };
-  (function loop(t){ f++; if (t - t0 >= 1000){ if (on) $("fps").textContent = f + " FPS"; f = 0; t0 = t; } requestAnimationFrame(loop); })(t0);
-})();
 /* ---------- 讀取素材 ---------- */
 function loadImg(src){ return new Promise(res => { const i = new Image(); i.onload = i.onerror = () => { (i.decode ? i.decode().catch(()=>{}) : Promise.resolve()).then(() => res(i)); }; i.src = src; }); }
 async function preload(){
