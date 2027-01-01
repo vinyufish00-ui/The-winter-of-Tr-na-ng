@@ -15,4 +15,6 @@ async function preload(){
   for (const n of snd) jobs.push(loadBuf(n).catch(e => console.warn("sfx fail", n, e)).then(bump));
   jobs.push((document.fonts ? document.fonts.load('34px ZH', '提爾納諾') : Promise.resolve()).catch(()=>{}).then(bump));
   await Promise.all(jobs);
+  $("ltxt").textContent = "處理回憶畫面…";
+  await Promise.all(list.filter(s => /^img\/bg\//.test(s)).map(bakeMem));
 }

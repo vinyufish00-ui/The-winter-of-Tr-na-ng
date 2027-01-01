@@ -2,8 +2,8 @@
 /* ---------- 執行劇本 ---------- */
 async function runFx(o){
   if (fast){   // 讀檔快轉：只把「最後的狀態」做出來，不播動畫
-    if (o.name === "lin_memory_start"){ inMemory = true; world.style.transition = "none"; world.style.filter = "saturate(.3) brightness(.9) blur(3px)"; }
-    else if (o.name === "lin_memory_end"){ inMemory = false; hideSprite("sp_l"); hideSprite("sp_x"); world.style.transition = "none"; world.style.filter = "none"; if (o.bg) await setBg(o.bg, 0); }
+    if (o.name === "lin_memory_start"){ inMemory = true; await memSwap(true, 0); }
+    else if (o.name === "lin_memory_end"){ inMemory = false; hideSprite("sp_l"); hideSprite("sp_x"); await memSwap(false, 0); if (o.bg) await setBg(o.bg, 0); }
     else if (o.name === "lin_morning") await setBg("black", 0);
     return;
   }
@@ -47,7 +47,7 @@ async function play(){
 }
 function resetAll(keepMusic){
   if (!keepMusic) stopMusic(0); ["sound","audio","typing"].forEach(c => stopCh(c, 0)); clearLids();
-  bgLayer.innerHTML = ""; spr.innerHTML = ""; setFace(null); showBox(false); inMemory = false; world.style.filter = "none"; world.style.transition = "";
+  bgLayer.innerHTML = ""; spr.innerHTML = ""; setFace(null); showBox(false); inMemory = false; world.style.filter = "none"; world.style.transition = ""; spr.style.filter = "none"; spr.style.transition = "";
   $("card").style.display = "none"; $("again").style.display = "none"; onTap = null; $("choices").style.display = "none"; $("choices").innerHTML = "";
 }
 /* 開始一局。rep = null 是新遊戲；rep = {step, choices} 是讀檔／返回：從頭快轉重播到那一步 */

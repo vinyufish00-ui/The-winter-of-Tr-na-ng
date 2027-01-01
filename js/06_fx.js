@@ -29,10 +29,10 @@ async function doorSlam(){
   ramp(musicBus.gain, .25, .04); shake(26); await sleep(400); await sleep(500);
   ramp(musicBus.gain, 1, 1.2);
 }
-async function memStart(){ inMemory = true; world.style.transition = "filter .5s linear"; world.style.filter = "saturate(.3) brightness(.9) blur(3px)"; await sleep(500); }
+async function memStart(){ inMemory = true; await memSwap(true, .5); }
 async function memEnd(bg){
   inMemory = false; hideSprite("sp_l"); hideSprite("sp_x");
-  world.style.filter = "none"; await sleep(500); world.style.transition = "";
+  await memSwap(false, .5);
   if (bg) await setBg(bg, 1.0);
 }
 async function morning(){
