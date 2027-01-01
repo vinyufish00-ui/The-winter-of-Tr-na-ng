@@ -69,4 +69,42 @@ const slotKey = (p, i) => `tl_slot_${p}_${i}`;
 const memSave = {};
 function readSlot(p, i){ try { const v = localStorage.getItem(slotKey(p, i)); if (v) return JSON.parse(v); } catch(e){} return memSave[slotKey(p, i)] || null; }
 function writeSlot(p, i, d){ memSave[slotKey(p, i)] = d; try { localStorage.setItem(slotKey(p, i), JSON.stringify(d)); } catch(e){ toast("這個環境無法永久儲存，關掉頁面存檔就會消失"); } }
+/* 存檔縮圖：跟 Ren'Py 一樣，存檔時把當下畫面（背景、立繪、表情框、對話框）畫成一張小圖，存檔格就會顯示那張圖 */
+async function captureShot(){
+  try {
+    const W = 576, H = 324, k = W / 1920, st = $("stage").getBoundingClientRect(), sc = 1920 / st.width;
+    const c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
+    x.imageSmoothingQuality = "high"; x.fillStyle = "#000"; x.fillRect(0, 0, W, H);
+    const rc = el => { const r = el.getBoundingClientRect(); return [(r.left - st.left) * sc * k, (r.top - st.top) * sc * k, r.width * sc * k, r.height * sc * k]; };
+    const vis = el => { const cs = getComputedStyle(el); return cs.display !== "none" && cs.visibility !== "hidden" && +cs.opacity > 0; };
+    for (const b of bgLayer.children){
+      if (!vis(b)) continue;
+      const u = (getComputedStyle(b).backgroundImage.match(/url\("?([^")]+)"?\)/) || [])[1];
+      x.globalAlpha = +getComputedStyle(b).opacity;
+      if (u){ const im = await loadImg(u); if (im.naturalWidth){ const r = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * r, h = im.naturalHeight * r; x.drawImage(im, (W - w) / 2, (H - h) / 2, w, h); } }
+      else { x.fillStyle = b.classList.contains("wip") ? "#cfcfcf" : (getComputedStyle(b).backgroundColor || "#000"); x.fillRect(0, 0, W, H); }
+    }
+    x.globalAlpha = 1;
+    if (vis(spr)) for (const i of spr.children){ if (i.complete && i.naturalWidth) x.drawImage(i, ...rc(i)); }
+    if (vis($("hud"))){ for (const i of $("hud").querySelectorAll("img")){ if (i.complete && i.naturalWidth && i.getAttribute("src")) x.drawImage(i, ...rc(i)); } }
+    if (vis($("box"))){
+      const tb = $("tb"); x.drawImage(tb, ...rc(tb));
+      const nb = $("nb");
+      if (vis(nb)){
+        const nm = await loadImg("img/ui/namebox.png"), mid = await loadImg("img/ui/namebox_mid.png"), [a, b, w, h] = rc(nb), e = 80 * sc * k * (st.width / 1920 * 1920 / st.width);
+        x.drawImage(mid, a + e - 1, b, w - 2 * e + 2, h); x.drawImage(nm, 0, 0, 80, 100, a, b, e, h); x.drawImage(nm, 256, 0, 80, 100, a + w - e, b, e, h);
+        const wh = $("who"), cs = getComputedStyle(wh);
+        x.fillStyle = cs.color; x.font = `${parseFloat(cs.fontSize) * k}px ${cs.fontFamily}`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(wh.textContent, a + w / 2, b + h / 2 + 3 * k);
+      }
+      const t = $("txt"), cs = getComputedStyle(t), [a, b, w] = rc(t), fs = parseFloat(cs.fontSize) * k, lh = fs * 1.5;
+      x.fillStyle = cs.color; x.font = `${fs}px ${cs.fontFamily}`; x.textAlign = "left"; x.textBaseline = "top";
+      let line = "", y = b;
+      for (const ch of t.textContent){
+        if (ch === "\n" || x.measureText(line + ch).width > w){ x.fillText(line, a, y); y += lh; line = ch === "\n" ? "" : ch; } else line += ch;
+      }
+      if (line) x.fillText(line, a, y);
+    }
+    return c.toDataURL("image/jpeg", .7);
+  } catch(e){ console.warn("captureShot fail", e); return null; }
+}
 function snapshot(){ if (!inGame || !curStep) return null; return {step: curStep.id, choices: choiceLog.slice(), snip: curStep.type === "say" ? curStep.text : "（選擇畫面）", ts: Date.now()}; }

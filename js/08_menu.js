@@ -77,9 +77,9 @@ function renderGm(){
     for (let i = 1; i <= 6; i++){
       const d = readSlot(slotPage, i);
       const s = el(`<div class="slot"><div class="shot"></div><div class="tm"></div></div>`);
-      s.querySelector(".shot").textContent = d ? d.snip.slice(0, 42) : ""; s.querySelector(".tm").textContent = d ? fmtTime(d.ts) : "空槽";
-      s.onclick = () => {
-        if (gmPage === "save"){ const sn = snapshot(); if (!sn) return; writeSlot(slotPage, i, sn); renderGm(); toast("已儲存"); }
+      const sh = s.querySelector(".shot"); if (d && d.shot) sh.style.cssText = `background:url(${d.shot}) center/cover`; else sh.textContent = d ? d.snip.slice(0, 42) : ""; s.querySelector(".tm").textContent = d ? fmtTime(d.ts) : "空槽";
+      s.onclick = async () => {
+        if (gmPage === "save"){ const sn = snapshot(); if (!sn) return; sn.shot = await captureShot(); writeSlot(slotPage, i, sn); renderGm(); toast("已儲存"); }
         else if (d){ closeGmKeep(); beginGame({step: d.step, choices: d.choices}); }
       };
       g.appendChild(s);
@@ -106,7 +106,7 @@ function closeGm(){ $("gm").style.display = "none"; if (!inGame) $("mvid").play(
 function toMainMenu(){ gen++; inGame = false; stopSkip(); document.body.classList.remove("game"); resetAll(); toMenu(); }
 $("ldBtn").onclick = () => openGm("load"); $("prBtn").onclick = () => openGm("pref");
 $("gmRet").onclick = closeGm;
-$("qtBtn").onclick = () => doQuit();   // 主選單按「離開遊戲」：Ren'Py 這裡不會再問（Quit(confirm=not main_menu)）
+$("qtBtn").onclick = () => showQuitConfirm();   // 主選單按「離開遊戲」：跟關閉分頁一樣，先跳「確定要離開遊戲嗎？」
 $("wBack").onclick = toMenu;
 $("wOk").onclick = () => beginGame(null);
 $("again").onclick = () => { inGame = false; document.body.classList.remove("game"); resetAll(); toMenu(); };
