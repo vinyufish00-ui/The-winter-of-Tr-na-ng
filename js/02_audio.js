@@ -3,7 +3,7 @@
 const AC = new (window.AudioContext || window.webkitAudioContext)();
 const master = AC.createGain(), musicBus = AC.createGain(), sfxBus = AC.createGain();
 const musicPref = AC.createGain(), sfxPref = AC.createGain(); musicBus.connect(musicPref); musicPref.connect(master); sfxBus.connect(sfxPref); sfxPref.connect(master); master.connect(AC.destination);
-const P = {cps: 20, afm: 15, music: 1, sound: 1, skipUnread: false, skipAfter: false, trans: true}; try { Object.assign(P, JSON.parse(localStorage.getItem("tl_prefs") || "{}")); } catch(e){}
+const P = {cps: 20, afm: 15, master: 1, music: 1, sound: 1, skipUnread: false, skipAfter: false, trans: true}; try { Object.assign(P, JSON.parse(localStorage.getItem("tl_prefs") || "{}")); } catch(e){}
 musicPref.gain.value = P.music; sfxPref.gain.value = P.sound;
 try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch(e){}   // iPad/iPhone：讓聲音不被靜音鍵擋住
 const buffers = {};
@@ -65,4 +65,8 @@ function stopMusic(fo){
   else { try{old.e.pause()}catch(e){} }
 }
 let muted = false;
-$("bMute").onclick = e => { e.stopPropagation(); muted = !muted; master.gain.value = muted ? 0 : 1; $("bMute").textContent = muted ? "聲音：關" : "聲音：開"; };
+/* 總音量＋全部靜音：設定畫面的「總音量」拉桿、「全部靜音」和右上角的「聲音」按鈕都走這裡 */
+function applyMaster(){ master.gain.value = muted ? 0 : P.master; $("bMute").textContent = muted ? "聲音：關" : "聲音：開"; }
+function setMuted(v){ muted = v; applyMaster(); }
+$("bMute").onclick = e => { e.stopPropagation(); setMuted(!muted); };
+applyMaster();

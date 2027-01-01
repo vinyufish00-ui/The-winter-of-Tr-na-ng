@@ -115,3 +115,8 @@ body.game #drawer{display:block}
 #drawer .dv span:hover{color:#990000}
 
 #mhint{position:absolute;left:0;right:0;bottom:36px;text-align:center;font-size:26px;letter-spacing:3px;color:#fff;text-shadow:0 0 8px rgba(0,0,0,.55);opacity:0;transition:opacity .4s;pointer-events:none;z-index:2}
+
+/* 關於：跟 Ren'Py 一樣，列出版本與音樂、音效的授權標示（可捲動） */
+.about{position:absolute;left:75px;top:0;width:1300px;height:840px;overflow-y:auto;overscroll-behavior:contain;font-size:30px;line-height:1.5;padding-right:20px;box-sizing:border-box}
+.about p{margin:0 0 22px;word-break:break-word}
+.about b{color:#0099ff;font-weight:normal;font-size:34px}

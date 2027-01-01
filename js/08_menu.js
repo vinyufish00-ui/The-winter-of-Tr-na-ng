@@ -34,7 +34,7 @@ function slider(key, max){
   const d = document.createElement("div"); d.className = "sl"; const th = document.createElement("i"); d.appendChild(th);
   const set = v => { v = Math.max(0, Math.min(1, v)); th.style.left = (v * 510) + "px"; return v; };
   set(P[key] / max);
-  const mv = e => { const r = d.getBoundingClientRect(); const v = set((e.clientX - r.left - 7.5 * r.width / 525) / (r.width * 510 / 525)); P[key] = v * max; if (key === "music") musicPref.gain.value = P.music; if (key === "sound") sfxPref.gain.value = P.sound; };
+  const mv = e => { const r = d.getBoundingClientRect(); const v = set((e.clientX - r.left - 7.5 * r.width / 525) / (r.width * 510 / 525)); P[key] = v * max; if (key === "music") musicPref.gain.value = P.music; if (key === "sound") sfxPref.gain.value = P.sound; if (key === "master") applyMaster(); };
   d.onpointerdown = e => { d.setPointerCapture(e.pointerId); mv(e); d.onpointermove = mv; };
   d.onpointerup = d.onpointercancel = () => { d.onpointermove = null; savePrefs(); if (key === "sound") playSfx("sound", "page_flip"); };
   return d;
@@ -69,7 +69,8 @@ function renderGm(){
     const sr = el('<div class="row" style="margin-top:60px"></div>');
     const l = el('<div style="width:600px"></div>'), r = el('<div></div>');
     l.append(el('<div class="lab">文字顯示速度</div>'), slider("cps", 200), el('<div class="lab">自動前進時間</div>'), slider("afm", 30));
-    r.append(el('<div class="lab">音樂音量</div>'), slider("music", 1), el('<div class="lab">音效音量</div>'), slider("sound", 1));
+    const mu = el(`<div class="opt ck" style="margin-top:28px">全部靜音</div>`); mu.classList.toggle("on", muted); mu.onclick = () => { setMuted(!muted); mu.classList.toggle("on", muted); };
+    r.append(el('<div class="lab">總音量</div>'), slider("master", 1), el('<div class="lab">音樂音量</div>'), slider("music", 1), el('<div class="lab">音效音量</div>'), slider("sound", 1), mu);
     sr.append(l, r); c.appendChild(sr);
   } else if (gmPage === "save" || gmPage === "load"){
     c.appendChild(el(`<div class="pg">頁面 ${slotPage}</div>`));
@@ -97,7 +98,8 @@ function renderGm(){
     hist.slice(-250).forEach(h => { const r = el('<div class="hrow"><div class="hn"></div><div class="ht"></div></div>'); r.children[0].textContent = h.who; r.children[0].style.color = h.color; r.children[1].textContent = h.text; box.appendChild(r); });
     c.appendChild(box); setTimeout(() => { box.scrollTop = box.scrollHeight; }, 0);
   } else {
-    c.appendChild(el('<div style="padding-left:75px;font-size:36px;line-height:1.5"><div class="lab" style="margin-top:0">提爾納諾的冬日</div>版本 原生版序章實驗<br><br>與 Ren\'Py 版共用同一份腳本與素材。</div>'));
+    const ab = el(`<div class="about"><div class="lab" style="margin-top:0">The Fourth Day of Tr na ng</div><p>版本 1.0</p><p><b>音樂 Music</b></p><p>&quot;Snowy Village&quot; by Louswan, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/) https://opengameart.org/content/snowy-village</p><p>&quot;Midvinter&quot; by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au</p><p>&quot;Snowfall&quot; by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au</p><p>&quot;The Long Dark&quot; by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au</p><p>&quot;And Then We Rest&quot; by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au</p><p>&quot;Through the Snow&quot; by Cleyton Kauffman, CC0 (https://opengameart.org/content/snow-theme)</p><p>&quot;Wonderful&quot; by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au</p><p>&quot;Ice Cream&quot; by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au</p><p><b>音效 Sound</b></p><p>&quot;Pencil, Writing, Close, A.wav&quot; by InspectorJ (www.jshaw.co.uk) of Freesound.org, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). 本遊戲使用的版本已經過剪接、濾波與音量調整。</p><p>離開遊戲畫面的老收音機效果（沙沙聲、爆音、低語與滑音）為本遊戲製作者自行合成的原創音效。</p><p>上述音樂在該畫面中使用了經過單聲道化、濾波、失真、音高飄移並混入上述雜訊的「收音機版」改編，原作者與授權不變。</p><p>&quot;Page Turning Sfx&quot; by Nicole Marie T, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) https://opengameart.org/content/page-turning-sfx-sound-effect</p><p>&quot;Creaky door open&quot;、&quot;Little birds singing in the trees&quot;、&quot;Desert ambience&quot;、&quot;Distant thunder explosion&quot;、&quot;Slamming a door&quot;、&quot;Footsteps on the snow&quot;、&quot;Footsteps on mattress loop&quot;、&quot;Footsteps through the wastelands&quot;、&quot;Footsteps in the forest ground&quot; 來自 Mixkit (https://mixkit.co)，依 Mixkit Sound Effects Free License 使用 (https://mixkit.co/license/#sfxFree)。本遊戲使用的版本已經過剪接、濾波、音高與音量調整。</p><p>&quot;footsteps - wood &amp; stairs 01&quot; by Anthousai of Freesound.org (https://freesound.org/s/398782), CC0。本遊戲使用的版本已經過剪接、加速與音量調整。</p></div>`);
+    c.appendChild(ab);
   }
 }
 function openGm(p){ gmPage = p; confirmMain = false; if (!inGame) $("mvid").pause(); if (skipping) stopSkip(); $("gm").style.display = "block"; renderGm(); }
