@@ -1,233 +1,39 @@
-<!doctype html>
-<html lang="en-us">
-
+<!DOCTYPE html>
+<html lang="zh-Hant">
 <head>
-  <meta charset="utf-8">
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-  <title>The Fourth Day of Tr na ng</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="manifest" href="manifest.json" crossorigin="use-credentials" />
-  <link rel="icon" href="icons/icon-72x72.png" sizes="72x72" type="image/png" />
-  <link rel="icon" href="icons/icon-96x96.png" sizes="96x96" type="image/png" />
-  <link rel="icon" href="icons/icon-128x128.png" sizes="128x128" type="image/png" />
-  <link rel="icon" href="icons/icon-144x144.png" sizes="144x144" type="image/png" />
-  <link rel="icon" href="icons/icon-152x152.png" sizes="152x152" type="image/png" />
-  <link rel="icon" href="icons/icon-192x192.png" sizes="192x192" type="image/png" />
-  <link rel="icon" href="icons/icon-384x384.png" sizes="384x384" type="image/png" />
-  <link rel="icon" href="icons/icon-512x512.png" sizes="512x512" type="image/png" />
-  <!-- ios support -->
-  <link rel="apple-touch-icon" href="icons/icon-72x72.png" sizes="72x72" type="image/png" />
-  <link rel="apple-touch-icon" href="icons/icon-96x96.png" sizes="96x96" type="image/png" />
-  <link rel="apple-touch-icon" href="icons/icon-128x128.png" sizes="128x128" type="image/png" />
-  <link rel="apple-touch-icon" href="icons/icon-144x144.png" sizes="144x144" type="image/png" />
-  <link rel="apple-touch-icon" href="icons/icon-152x152.png" sizes="152x152" type="image/png" />
-  <link rel="apple-touch-icon" href="icons/icon-192x192.png" sizes="192x192" type="image/png" />
-  <link rel="apple-touch-icon" href="icons/icon-384x384.png" sizes="384x384" type="image/png" />
-  <link rel="apple-touch-icon" href="icons/icon-512x512.png" sizes="512x512" type="image/png" />
-
-  <meta name="theme-color" content="#000" />
-
-  <style>
-    html {
-      background: #444;
-      font-family: sans-serif;
-    }
-
-    body, html {
-      overscroll-behavior: none;
-    }
-
-    #canvas, #overlayDiv {
-      position: absolute;
-      top: 0px;
-      left: 0px;
-
-      width: 100%;
-      height: 100%;
-
-      border: 0 none;
-    }
-
-    #canvas {
-      background: #000;
-    }
-
-    .visible {
-      visibility: visible;
-      opacity: 1.0;
-      transition: opacity .1s linear;
-    }
-
-    .hidden {
-      visibility: hidden;
-      opacity: 0;
-      transition: visibility 0s .25s, opacity .25s linear;
-    }
-
-    #statusDiv, #inputDiv {
-      background: rgba(0, 0, 0, 0.75);
-      width: 50%;
-      margin: auto;
-      min-width: 340px;
-      padding: 10px;
-
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-
-      border-radius: 0 0 5px 5px;
-    }
-
-    #statusTextDiv {
-      overflow: auto;
-      max-height: 40vh;
-      color: #ccc;
-      font-size: 14px;
-    }
-
-    #statusProgress {
-      display: none;
-      width: 100%;
-    }
-
-    #inputDiv {
-      width: 65%;
-      padding-left: 10px;
-      padding-right: 20px;
-    }
-
-    #inputPrompt {
-      color: #eee;
-      font-size: 150%;
-      margin-bottom: 1em;
-      margin-top: 1em;
-
-    }
-
-    #inputText {
-      width: 100%;
-      font-size: 175%;
-      padding: 5px;
-      background: inherit;
-      color: #eee;
-    }
-
-    #inputText:focus {
-      color: #ffffff;
-    }
-
-    #ContextContainer {
-      position: absolute;
-      left: 0px;
-      top: 0px;
-      color: white;
-    }
-
-    #ContextContainer.shown {
-      background: rgba(0, 0, 0, 0.5);
-      border-radius: 0px 0px 5px 0px;
-    }
-
-    #ContextButton {
-      text-decoration: none;
-      color: lightgrey;
-      font-size: xx-large;
-      cursor: pointer;
-      user-select: none;
-      -moz-user-select: none;
-      padding: 10px 10px;
-      opacity: .75;
-    }
-
-    #ContextButton:focus {
-      outline: none;
-      color: #ffffff;
-      opacity: 1.0;
-    }
-
-    #ContextMenu a {
-      text-decoration: none;
-      color: lightgrey;
-      background: #444;
-      height: 48px;
-      width: 250px;
-      border-radius: 5px;
-      border: 1px solid lightgrey;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 5px 5px;
-      opacity: 1.0;
-    }
-
-    #ContextMenu a:hover {
-      text-decoration: none;
-      background: #666666;
-      color: #ffffff
-    }
-
-    #presplash {
-        position: absolute;
-        top: 0;
-        left: 0;
-        display: block;
-        margin: auto;
-        width: 100%;
-        height: 100%;
-        object-fit: contain;
-    }
-
-  </style>
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="img/ui/logo.png"><link rel="apple-touch-icon" href="img/ui/logo.png"><title>提爾納諾的冬日（原生版序章實驗）</title><meta name="claude:search" content="A free Traditional Chinese boys-love visual novel prologue with a quiet horror atmosphere, shown as a playable web page. You tap or press space to read dialogue with a typewriter effect, pick choices, and watch a snowy cabin story with music and screen effects. Also called a visual novel or Ren'Py-style game.">
+<link rel="stylesheet" href="css/game.css">
 </head>
-
 <body>
-  <canvas id="canvas" oncontextmenu="event.preventDefault()" tabindex=-1></canvas>
-  <div id="overlayDiv"></div>
-
-  <img id="presplash" src="web-presplash.jpg">
-
-  <div id="ContextContainer">
-    <a id="ContextButton">&#8801;</a><br />
-    <div id="ContextMenu" style="display: none;">
-      <input id="ID_SavegamesImport" type="file" onchange="onSavegamesImport(this)" accept="application/zip"
-        style=display:none></input>
-      <a href="javascript:document.getElementById('ID_SavegamesImport').click();">Import Saves</a>
-      <a href="javascript:onSavegamesExport();">Export Saves</a>
-      <a href="javascript:FSDownload('/log.txt', 'text/plain');">Download Log</a>
-      <a href="https://www.renpy.org/" target="_blank">
-          Powered by Ren'Py
-      </a>
-      </span>
-    </div>
-  </div>
-
-  <div id="statusDiv" class="hidden">
-    <div id="statusTextDiv"></div>
-    <progress id="statusProgress" value="0" max="100"></progress>
-  </div>
-
-  <div id="inputDiv" class="hidden">
-    <form id="inputForm">
-      <div id="inputPrompt"></div>
-      <input id="inputText" type="text">
-    </form>
-  </div>
-
-  <script>
-      // The URL to game.zip, relative to the URL of this file.
-      window.gameZipURL = 'game.zip';
-
-      // Register the service worker.
-      if (navigator.serviceWorker) {
-          if (!navigator.serviceWorker.controller) {
-              navigator.serviceWorker.register('./service-worker.js', { updateViaCache: 'all' });
-          }
-      }
-  </script>
-  <script src="renpy-pre.js"></script>
-  <script async type="text/javascript" src="renpy.js"></script>
+<div id="stage">
+  <div id="world"><div id="bgLayer"></div><div id="sprites"></div></div>
+  <div id="lids"><img class="lid" id="lidTop" src="img/ui/lid_top.png"><img class="lid" id="lidBot" src="img/ui/lid_bot.png"></div>
+  <div id="hud"><img class="frame" src="img/ui/face_frame.png"><img class="face" id="hudFace"></div>
+  <div id="box"><img id="tb" src="img/ui/textbox.png"><div id="nb"><i class="nm"></i><i class="nl"></i><i class="nr"></i><span id="who"></span></div><div id="txt"></div><div id="tap"></div></div>
+  <div id="choices"></div>
+  <div id="drawer"><img src="img/ui/setting.png"><div class="dv" id="dv"><span data-a="roll">回顧誓言</span><span data-a="hist">檢視過往</span><span data-a="skip">略過誓言</span><span data-a="auto">自動發誓</span><span data-a="save">簽名蓋章</span><span data-a="pref">婚約條款</span></div></div>
+  <div id="quick"><span id="qRoll">返回</span><span id="qSkip">略過</span><span id="qAuto">自動</span><span id="qMenu">選單</span></div>
+  <div id="card"><div id="cardTxt"></div><button id="again" style="display:none">重新開始</button></div>
+  <div id="menu"><video id="mvid" muted loop playsinline webkit-playsinline preload="auto" poster="img/ui/menu_bg.jpg" src="img/ui/menu.mp4"></video><img class="logo" src="img/ui/logo.png"><div id="mhint">點一下畫面，開啟音樂</div><div class="mb"><div class="tb" id="goBtn">開始遊戲</div><div class="tb" id="ldBtn">載入進度</div><div class="tb" id="prBtn">參數設定</div><div class="tb" id="qtBtn">離開遊戲</div></div></div>
+  <div id="gm"><div class="ov"></div><div class="ttl" id="gmT"></div><div class="nav" id="gmNav"></div><div class="tb ret" id="gmRet">返回</div><div class="ct" id="gmC"></div><div id="toast"></div></div>
+  <div id="warn"><h1>警語</h1><div class="body"><p>此為女性向BL遊戲，含有恐怖氛圍、部分跳嚇與恐怖環節，以及帶控制性的親密關係描寫、令人不安的情節等。</p><p>也含有暴力、死亡、色情相關內容，遊玩視同已成年。若有任何不適，請隨時暫停或離開遊戲。</p><p>以上，感謝您的遊玩，希望您可以享受這個遊戲。</p></div><div class="btns"><button id="wOk">我已閱讀，進入遊戲</button><button id="wBack" style="color:#8fa0b3">返回主選單</button></div></div>
+  <div id="loading"><div id="ltxt">載入中… 0%</div><div id="lbar"><i></i></div></div>
+</div>
+<div id="tools"><button id="bMute">聲音：開</button><button id="bFps">FPS</button></div>
+<div id="fps"></div>
+<script src="data/story.js"></script>
+<script src="data/assets.js"></script>
+<script src="js/01_core.js"></script>
+<script src="js/02_audio.js"></script>
+<script src="js/03_tools.js"></script>
+<script src="js/04_scene.js"></script>
+<script src="js/05_dialogue.js"></script>
+<script src="js/06_fx.js"></script>
+<script src="js/07_story.js"></script>
+<script src="js/08_menu.js"></script>
+<script src="js/boot.js"></script>
 </body>
-
 </html>

@@ -1,0 +1,57 @@
+"use strict";
+/* ---------- 聲音 ---------- */
+const AC = new (window.AudioContext || window.webkitAudioContext)();
+const master = AC.createGain(), musicBus = AC.createGain(), sfxBus = AC.createGain();
+const musicPref = AC.createGain(), sfxPref = AC.createGain(); musicBus.connect(musicPref); musicPref.connect(master); sfxBus.connect(sfxPref); sfxPref.connect(master); master.connect(AC.destination);
+const P = {cps: 20, afm: 15, music: 1, sound: 1, skipUnread: false, skipAfter: false, trans: true}; try { Object.assign(P, JSON.parse(localStorage.getItem("tl_prefs") || "{}")); } catch(e){}
+musicPref.gain.value = P.music; sfxPref.gain.value = P.sound;
+try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch(e){}   // iPad/iPhone：讓聲音不被靜音鍵擋住
+const buffers = {};
+function decode(ab){ return new Promise((res, rej) => AC.decodeAudioData(ab, res, rej)); }
+async function loadBuf(n){ const r = await fetch(`audio/${n}.mp3`); buffers[n] = await decode(await r.arrayBuffer()); }
+function ramp(param, to, dur){ const t = AC.currentTime; param.cancelScheduledValues(t); param.setValueAtTime(param.value, t); if (dur > 0) param.linearRampToValueAtTime(to, t + dur); else param.setValueAtTime(to, t); }
+const chans = {sound: null, audio: null, typing: null};
+function playSfx(ch, name, opt = {}){
+  if (fast) return;
+  const b = buffers[name]; if (!b) return;
+  stopCh(ch, 0);
+  const src = AC.createBufferSource(); src.buffer = b; src.loop = !!opt.loop;
+  const g = AC.createGain(); src.connect(g); g.connect(sfxBus);
+  if (opt.fadein) { g.gain.setValueAtTime(0, AC.currentTime); g.gain.linearRampToValueAtTime(1, AC.currentTime + opt.fadein); }
+  src.start(); chans[ch] = {src, g}; src.onended = () => { if (chans[ch] && chans[ch].src === src) chans[ch] = null; };
+}
+function stopCh(ch, fade){
+  const c = chans[ch]; if (!c) return; chans[ch] = null;
+  if (fade > 0){ ramp(c.g.gain, 0, fade); setTimeout(() => { try{c.src.stop()}catch(e){} }, fade*1000 + 30); }
+  else { try{c.src.stop()}catch(e){} }
+}
+const musicEls = [];
+for (let i = 0; i < 2; i++){
+  const e = new Audio(); e.preload = "auto"; e.loop = true; e.setAttribute("playsinline", "");
+  const src = AC.createMediaElementSource(e), g = AC.createGain(); src.connect(g); g.connect(musicBus);
+  musicEls.push({e, g, busy: false});
+}
+let curMusic = null, musicToken = 0, musicIdx = 0;
+async function playMusic(name, fo, fi){
+  if (fast){ fo = 0; fi = 0; }
+  const my = ++musicToken;
+  const old = curMusic; curMusic = null;
+  if (old){ ramp(old.g.gain, 0, fo); const o = old; setTimeout(() => { if (o !== curMusic) try{o.e.pause()}catch(e){} }, fo*1000 + 40); if (fo > 0) await sleep(fo*1000); }
+  if (my !== musicToken) return;
+  musicIdx ^= 1; let m = musicEls[musicIdx]; if (m === old) m = musicEls[musicIdx ^ 1];
+  m.e.src = `audio/${name}.mp3`; m.e.currentTime = 0;
+  m.g.gain.cancelScheduledValues(0); m.g.gain.setValueAtTime(fi > 0 ? 0 : 1, AC.currentTime);
+  try { await m.e.play(); } catch(e){ console.warn("music play blocked", e); }
+  if (fi > 0) ramp(m.g.gain, 1, fi);
+  curMusic = m;
+}
+const fadingMusic = new Set();   // 正在淡出的音樂；後面緊接一個「stop music」（不淡出）時要立刻切掉，跟 Ren'Py 一樣
+function stopMusic(fo){
+  musicToken++;
+  if (fo <= 0){ fadingMusic.forEach(m => { try{m.e.pause()}catch(e){} }); fadingMusic.clear(); }
+  const old = curMusic; curMusic = null; if (!old) return;
+  if (fo > 0){ fadingMusic.add(old); ramp(old.g.gain, 0, fo); setTimeout(() => { fadingMusic.delete(old); if (old !== curMusic) try{old.e.pause()}catch(e){} }, fo*1000 + 40); }
+  else { try{old.e.pause()}catch(e){} }
+}
+let muted = false;
+$("bMute").onclick = e => { e.stopPropagation(); muted = !muted; master.gain.value = muted ? 0 : 1; $("bMute").textContent = muted ? "聲音：關" : "聲音：開"; };

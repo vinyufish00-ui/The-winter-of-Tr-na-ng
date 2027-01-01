@@ -1,0 +1,72 @@
+"use strict";
+/* ---------- 執行劇本 ---------- */
+async function runFx(o){
+  if (fast){   // 讀檔快轉：只把「最後的狀態」做出來，不播動畫
+    if (o.name === "lin_memory_start"){ inMemory = true; world.style.transition = "none"; world.style.filter = "saturate(.3) brightness(.9) blur(3px)"; }
+    else if (o.name === "lin_memory_end"){ inMemory = false; hideSprite("sp_l"); hideSprite("sp_x"); world.style.transition = "none"; world.style.filter = "none"; if (o.bg) await setBg(o.bg, 0); }
+    else if (o.name === "lin_morning") await setBg("black", 0);
+    return;
+  }
+  if (o.name === "eyes_close") await eyesClose(1, 1);
+  else if (o.name === "lin_door_slam") await doorSlam();
+  else if (o.name === "lin_memory_start") await memStart();
+  else if (o.name === "lin_memory_end") await memEnd(o.bg);
+  else if (o.name === "lin_morning") await morning();
+}
+async function runOps(ops, g){
+  for (const o of ops){
+    if (g !== gen) return "CANCEL";
+    switch (o.op){
+      case "say": await say(o); break;
+      case "face": setFace(o.expr); break;
+      case "hide": hideSprite(o.tag); break;
+      case "show": showSprite(o.img, o.tag); break;
+      case "scene": showBox(false); await setBg(o.bg, fast ? 0 : o.dur); break;
+      case "music": playMusic(o.name, o.fadeout, o.fadein); break;
+      case "stopmusic": stopMusic(fast ? 0 : o.fadeout); break;
+      case "sfx": if (!fast) playSfx(o.ch, o.name); break;
+      case "pause": showBox(false); if (!fast) await sleep(o.t * 1000); break;
+      case "window_hide": showBox(false); break;
+      case "fx": showBox(false); await runFx(o); break;
+      case "menu": { const i = await menu(o); if (g !== gen) return "CANCEL"; const r = await runOps(o.choices[i].body, g); if (r) return r; break; }
+      case "jump": return o.label;
+      case "end": return "END";
+    }
+  }
+  return null;
+}
+async function play(){
+  const g = gen; let label = "scene_1";
+  while (label && label !== "END"){ label = await runOps(STORY[label], g); if (label === "CANCEL") return; }
+  if (g !== gen) return;
+  fast = false; inGame = false; stopSkip(); document.body.classList.remove("game");
+  showBox(false); setFace(null);
+  const c = $("card"); c.style.display = "flex"; c.style.opacity = 0; $("cardTxt").textContent = "序章實驗版到此結束";
+  await c.animate([{opacity:0},{opacity:1}], {duration: 1500, fill: "forwards"}).finished;
+  $("again").style.display = "block";
+}
+function resetAll(keepMusic){
+  if (!keepMusic) stopMusic(0); ["sound","audio","typing"].forEach(c => stopCh(c, 0)); clearLids();
+  bgLayer.innerHTML = ""; spr.innerHTML = ""; setFace(null); showBox(false); inMemory = false; world.style.filter = "none"; world.style.transition = "";
+  $("card").style.display = "none"; $("again").style.display = "none"; onTap = null; $("choices").style.display = "none"; $("choices").innerHTML = "";
+}
+/* 開始一局。rep = null 是新遊戲；rep = {step, choices} 是讀檔／返回：從頭快轉重播到那一步 */
+async function beginGame(rep){
+  gen++; resetAll(!rep); stopSkip();
+  stepNo = 0; hist = []; choiceLog = []; ci = 0; curStep = null; loadInstant = false;
+  if (rep){ fast = true; replayTo = rep.step; replayList = rep.choices.slice(); } else fast = false;
+  inGame = true; document.body.classList.add("game");
+  ["gm", "menu", "warn"].forEach(i => $(i).style.display = "none"); $("mvid").pause();
+  await setBg("black", 0);
+  play();
+}
+function rollback(){   // 返回上一句（做法：重新快轉到上一步）
+  if (!inGame || !curStep || curStep.id <= 1) return;
+  beginGame({step: curStep.id - 1, choices: choiceLog.slice()});
+}
+/* ---------- 存檔 ---------- */
+const slotKey = (p, i) => `tl_slot_${p}_${i}`;
+const memSave = {};
+function readSlot(p, i){ try { const v = localStorage.getItem(slotKey(p, i)); if (v) return JSON.parse(v); } catch(e){} return memSave[slotKey(p, i)] || null; }
+function writeSlot(p, i, d){ memSave[slotKey(p, i)] = d; try { localStorage.setItem(slotKey(p, i), JSON.stringify(d)); } catch(e){ toast("這個環境無法永久儲存，關掉頁面存檔就會消失"); } }
+function snapshot(){ if (!inGame || !curStep) return null; return {step: curStep.id, choices: choiceLog.slice(), snip: curStep.type === "say" ? curStep.text : "（選擇畫面）", ts: Date.now()}; }
