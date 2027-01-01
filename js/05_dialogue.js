@@ -69,7 +69,6 @@ async function say(o){
   showBox(true);
   const nb = $("nb");
   if (w){ nb.style.display = "block"; $("who").textContent = w[0]; $("who").style.color = w[1]; } else nb.style.display = "none";
-  $("tap").style.opacity = 0;
   const h = hashText(o.text), wasRead = readSet.has(h);
   const instant = loadInstant; loadInstant = false;
   const txt = $("txt"), text = o.text, wrap = s => inMemory ? `<i>${esc(s)}</i>` : esc(s);
@@ -90,9 +89,7 @@ async function say(o){
   });
   if (g !== gen) return;
   if (!wasRead){ readSet.add(h); saveRead(); }
-  $("tap").style.opacity = 1;
   await waitAdvance(text, wasRead, g);
-  $("tap").style.opacity = 0;
 }
 
 function menu(o){
